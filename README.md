@@ -102,7 +102,11 @@ Local CPU-only machines (e.g., 8 GB RAM without CUDA) cannot run QLoRA/DPO backp
 ### 4. Build, Benchmark & Publish to Ollama
 ```bash
 ollama signin
+# Fine-tuned GGUF flow (after placing exports/repairmind-1.7b-q4_k_m.gguf):
 bash scripts/publish_ollama.sh
+
+# Or publish the prompt-only baseline tag right away without a GGUF file:
+bash scripts/publish_ollama.sh --baseline
 ```
 Or run manually:
 ```bash
