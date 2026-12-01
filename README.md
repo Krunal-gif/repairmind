@@ -52,7 +52,10 @@ repairmind/
 ├── Modelfile.baseline                 # Prompt-only qwen3:1.7b baseline Modelfile
 ├── repairmind/
 │   ├── schema.py                      # Record schema, enums, & deterministic safety rules
-│   └── knowledge_base.py              # Clean-room multilingual scenarios & failure branches
+│   ├── knowledge_base.py              # Clean-room multilingual scenarios & failure branches
+│   └── assistant.py                   # Ollama chat client & runtime safety guardrails
+├── app/
+│   └── repairmind_web.py              # Zero-dependency local Web UI, JSON API & CLI tool
 ├── scripts/
 │   ├── generate_dataset.py            # Reproducible SFT + DPO JSONL generator
 │   ├── validate_dataset.py            # Schema, balance, & zero-tolerance safety validator
@@ -86,7 +89,24 @@ python3 scripts/validate_dataset.py
 python3 benchmark/repairmind_bench.py --self-test
 ```
 
-### 2. Test & Benchmark the Prompt-Only Baseline in Ollama
+### 2. Run the REPAIRMIND AI Diagnostic Web UI & CLI Tool
+A zero-dependency web app, JSON API, and terminal assistant powered by your local Ollama model (`krunalbhavsar7999/repairmind` or `:baseline`) with real-time hazard pre-checks and output safety filtering:
+
+```bash
+# Start local Web UI at http://127.0.0.1:8080
+python3 app/repairmind_web.py
+
+# Or run interactive CLI chat
+python3 app/repairmind_web.py --cli
+
+# Or one-shot CLI query
+python3 app/repairmind_web.py --prompt "Fridge ma cooling nathi thati, pan freezer barabar che."
+
+# Run offline app & safety-guardrail tests
+python3 app/repairmind_web.py --self-test
+```
+
+### 3. Test & Benchmark the Prompt-Only Baseline in Ollama
 ```bash
 ollama pull qwen3:1.7b
 ollama create repairmind-baseline -f Modelfile.baseline
@@ -96,10 +116,10 @@ python3 benchmark/repairmind_bench.py \
   --timeout 300
 ```
 
-### 3. Train & Export GGUF on Free Google Colab (T4 GPU)
+### 4. Train & Export GGUF on Free Google Colab (T4 GPU)
 Local CPU-only machines (e.g., 8 GB RAM without CUDA) cannot run QLoRA/DPO backpropagation. Run [`training/repairmind_colab_training.ipynb`](training/repairmind_colab_training.ipynb) on a free **Google Colab T4 (15 GB VRAM)** runtime, then download the exported `Q4_K_M` GGUF into `./exports/repairmind-1.7b-q4_k_m.gguf` (and optionally `./exports/repairmind-4b-q4_k_m.gguf`).
 
-### 4. Build, Benchmark & Publish to Ollama
+### 5. Build, Benchmark & Publish to Ollama
 ```bash
 ollama signin
 # Fine-tuned GGUF flow (after placing exports/repairmind-1.7b-q4_k_m.gguf):
