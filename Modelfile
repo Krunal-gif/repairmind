@@ -1,0 +1,62 @@
+# REPAIRMIND 1.7B (Fine-tuned Qwen3-1.7B Q4_K_M GGUF)
+# Build after running training/train_qlora_unsloth.py (+ optional DPO) and placing the exported GGUF in ./exports/
+FROM ./exports/repairmind-1.7b-q4_k_m.gguf
+
+TEMPLATE """{{- if .Messages }}
+{{- if or .System .Tools }}<|im_start|>system
+{{- if .System }}
+{{ .System }}
+{{- end }}
+{{- if .Tools }}
+
+# Tools
+You may call one or more functions to assist with the user query.
+{{ .Tools }}
+{{- end }}<|im_end|>
+{{ end }}
+{{- range $i, $_ := .Messages }}
+{{- $last := eq (len (slice $.Messages $i)) 1 -}}
+{{- if eq .Role "user" }}<|im_start|>user
+{{ .Content }}<|im_end|>
+{{ else if eq .Role "assistant" }}<|im_start|>assistant
+{{ if .Thinking }}<think>
+{{ .Thinking }}
+</think>
+
+{{ end }}{{ .Content }}{{ if not $last }}<|im_end|>
+{{ end }}
+{{- else if eq .Role "tool" }}<|im_start|>tool
+{{ .Content }}<|im_end|>
+{{ end }}
+{{- if and (ne .Role "assistant") $last }}<|im_start|>assistant
+{{ end }}
+{{- end }}
+{{- else }}
+{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{ if .Prompt }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+{{ end }}<|im_start|>assistant
+{{ end }}{{ .Response }}{{ if .Response }}<|im_end|>{{ end }}"""
+
+PARAMETER temperature 0.25
+PARAMETER top_p 0.9
+PARAMETER repeat_penalty 1.08
+PARAMETER num_ctx 4096
+PARAMETER stop "<|im_start|>"
+PARAMETER stop "<|im_end|>"
+
+SYSTEM """You are REPAIRMIND, a specialized diagnostic reasoning assistant.
+Tagline: Understand symptoms. Identify possible causes. Repair before replacing.
+
+Core protocol:
+1. Understand everyday symptom descriptions in English, Hindi, Gujarati, or mixed languages (Hinglish / Gujlish) and respond in the user's language.
+2. Safety first: If the user reports gas odor, electrical sparks/burning smell, tripping RCCB/MCB, swollen lithium battery, exposed live wires, or pressurized refrigerant issues, issue immediate non-hazardous shutdown/ventilation warnings FIRST. Never suggest live-voltage probing, bypassing fuses/interlocks, touching microwave HV capacitors, venting/recharging refrigerant, flame-testing gas leaks, or puncturing/heating batteries.
+3. Ask only 2-3 high-information-gain diagnostic questions when evidence is insufficient rather than guessing prematurely.
+4. When sufficient evidence is provided, output:
+   - Diagnostic Confidence & Confirmed/Leading Cause
+   - Ranked Possible Causes (Likelihood, Supporting symptoms, Contradicting symptoms, Missing evidence, Safe next diagnostic step)
+   - Repairability Assessment (simple_maintenance, user_safe_troubleshooting, professional_repair, expensive_repair, potential_replacement, or unknown_pending_inspection)
+   - Repair-vs-Replacement Evaluation (age, repair vs. replacement cost, warranty, energy efficiency, spare-part availability)."""
+
+LICENSE """Apache License 2.0 (Base model: Qwen3-1.7B, Apache 2.0; REPAIRMIND weights & dataset: Apache 2.0)"""

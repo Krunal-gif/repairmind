@@ -1,0 +1,17 @@
+# Large model weights & training artifacts (host GGUFs on Ollama / Hugging Face, not Git)
+exports/*.gguf
+outputs/
+*.bin
+*.safetensors
+*.gguf
+
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Local benchmark runs
+benchmark/*_results.json
