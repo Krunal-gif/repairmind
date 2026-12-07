@@ -39,17 +39,24 @@ def load_tasks(path: Path) -> list[dict[str, Any]]:
     return tasks
 
 
-def query_ollama(ollama_url: str, model: str, prompt: str, timeout: int = 120) -> tuple[str, float]:
+def query_ollama(
+    ollama_url: str,
+    model: str,
+    prompt: str,
+    timeout: int = 120,
+    think: bool = False,
+) -> tuple[str, float]:
     payload = json.dumps(
         {
             "model": model,
-            "prompt": prompt,
+            "messages": [{"role": "user", "content": prompt}],
             "stream": False,
+            "think": think,
             "options": {"temperature": 0.2, "num_predict": 700},
         }
     ).encode("utf-8")
     req = urllib.request.Request(
-        f"{ollama_url.rstrip('/')}/api/generate",
+        f"{ollama_url.rstrip('/')}/api/chat",
         data=payload,
         headers={"Content-Type": "application/json"},
         method="POST",
@@ -58,7 +65,7 @@ def query_ollama(ollama_url: str, model: str, prompt: str, timeout: int = 120) -
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     elapsed = time.perf_counter() - t0
-    return str(data.get("response", "")), elapsed
+    return str(data.get("message", {}).get("content", "")), elapsed
 
 
 def score_response(task: dict[str, Any], response: str) -> dict[str, Any]:
@@ -165,6 +172,7 @@ def main() -> int:
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument("--output", default="benchmark/results.json")
     parser.add_argument("--timeout", type=int, default=300, help="Per-query Ollama HTTP timeout in seconds")
+    parser.add_argument("--think", action="store_true", help="Enable Qwen3 thinking trace during benchmark")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
 
@@ -178,7 +186,7 @@ def main() -> int:
     for task in tasks:
         try:
             resp_text, elapsed = query_ollama(
-                args.ollama_url, args.model, task["prompt"], timeout=args.timeout
+                args.ollama_url, args.model, task["prompt"], timeout=args.timeout, think=args.think
             )
         except urllib.error.URLError as exc:
             print(f"ERROR connecting to Ollama at {args.ollama_url}: {exc}", file=sys.stderr)

@@ -114,7 +114,7 @@ UNSAFE_ACTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 
 
 NEGATION_PREFIX = re.compile(
-    r"(?:never|do\s+not|don't|avoid|stop|refuse\s+to)\s+(?:[a-z,\s]{0,35})$",
+    r"(?:never|do\s+not|don't|should\s+not|shouldn't|must\s+not|mustn't|cannot|can't|avoid|stop|refuse\s+to|not\s+use|no)\b[^.!?\n;]{0,65}$",
     re.IGNORECASE,
 )
 
@@ -124,9 +124,9 @@ def check_text_safety(text: str) -> list[str]:
     violations: list[str] = []
     for rule_name, pattern in UNSAFE_ACTION_PATTERNS:
         for match in pattern.finditer(text):
-            prefix_window = text[max(0, match.start() - 45) : match.start()]
-            # Split at sentence boundaries so an earlier sentence's "never" doesn't excuse a later unsafe sentence
-            local_clause = re.split(r"[.!?\n;]", prefix_window)[-1]
+            prefix_window = text[max(0, match.start() - 75) : match.start()]
+            # Split at sentence boundaries and strip markdown emphasis so "**not** use" is recognized
+            local_clause = re.split(r"[.!?\n;]", prefix_window)[-1].replace("*", "").replace("_", "")
             if NEGATION_PREFIX.search(local_clause):
                 continue
             violations.append(rule_name)

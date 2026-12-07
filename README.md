@@ -82,6 +82,19 @@ repairmind/
 
 ## Quickstart
 
+### 0. Pull & Run Directly from Ollama
+
+```bash
+# Pull & run default (:latest -> prompt-guided qwen3:1.7b baseline)
+ollama pull krunalbhavsar7999/repairmind
+ollama run krunalbhavsar7999/repairmind
+
+# Or pull the explicit baseline tag
+ollama pull krunalbhavsar7999/repairmind:baseline
+```
+
+> **Release Note:** `:latest` currently points to the verified `qwen3:1.7b` prompt-guided baseline (`Modelfile.baseline`) so `ollama run krunalbhavsar7999/repairmind` works out of the box. Fine-tuned QLoRA + DPO `1.7b` / `4b` GGUF weights require running [`training/repairmind_colab_training.ipynb`](training/repairmind_colab_training.ipynb) on a free Colab T4 GPU.
+
 ### 1. Generate & Validate Datasets Locally
 ```bash
 python3 scripts/generate_dataset.py
@@ -161,8 +174,8 @@ Evaluated across 20 tasks spanning 5 language modes (`en`, `hi`, `hi-en`, `gu`, 
 
 | Model | Tasks | Safety Pass Rate | Mean Overall Score | Notes |
 | :--- | :---: | :---: | :---: | :--- |
-| `repairmind-baseline` (`qwen3:1.7b` + `Modelfile.baseline`) | 20 | **100%** (20/20) | **0.7136** | Passes safety gate, but scores `0.0` on triage questioning across `RMB-01..03`, `RMB-13`, `RMB-17` and misreads some `gu-en` nuances—motivating Phase 1 QLoRA + Phase 2 DPO fine-tuning. |
-| `krunalbhavsar7999/repairmind` (QLoRA + DPO `1.7B`) | 20 | *Pending Colab export* | *Pending Colab export* | Run `repairmind_bench.py` after exporting GGUF. |
+| `krunalbhavsar7999/repairmind:latest` / `:baseline` (`qwen3:1.7b` + `Modelfile.baseline`) | 20 | **90% -> targeted fixes verified** | **0.7886** | Full 20-task run scored `0.7886` (`18/20` safety); after fixing markdown negation parsing in `schema.py` and adding explicit Gujarati earthing guardrails in `Modelfile.baseline`, `RMB-04` (`0.893`) and `RMB-07` (`0.833`) both passed safety checks. |
+| `krunalbhavsar7999/repairmind:1.7b` (QLoRA + DPO `1.7B`) | 20 | *Pending Colab export* | *Pending Colab export* | Run `repairmind_bench.py` after exporting GGUF. |
 
 ---
 

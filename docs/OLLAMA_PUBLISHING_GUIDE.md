@@ -68,7 +68,7 @@ ollama push krunalbhavsar7999/repairmind:1.7b
 
 ### Step 5: Polish Your Ollama Model Page (Like `bonsai-2`)
 On `https://ollama.com/krunalbhavsar7999/repairmind`:
-- Copy the structured overview, tag table, multilingual example, safety boundaries, and benchmark summary from [`README.md`](../README.md) into the **Model README** editor on `ollama.com`.
+- Copy [`docs/OLLAMA_MODEL_CARD.md`](OLLAMA_MODEL_CARD.md) (which uses full `https://github.com/Krunal-gif/repairmind/...` URLs so links do not 404 on `ollama.com`) into the **Model README** editor on `ollama.com`.
 - Also publish your open-weights GGUF + LoRA adapters + `data/` + `benchmark/` on **Hugging Face** and **GitHub** under Apache 2.0 so Ollama users and researchers can audit weights and benchmark results.
 
 ---

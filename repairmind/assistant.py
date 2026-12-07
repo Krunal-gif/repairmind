@@ -101,12 +101,12 @@ def choose_default_model(ollama_url: str = DEFAULT_OLLAMA_URL) -> str:
     try:
         installed = list_ollama_models(ollama_url)
     except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
-        return PREFERRED_MODELS[4]
+        return PREFERRED_MODELS[0]
 
     for candidate in PREFERRED_MODELS:
         if candidate in installed:
             return candidate
-    return installed[0] if installed else PREFERRED_MODELS[4]
+    return installed[0] if installed else PREFERRED_MODELS[0]
 
 
 def build_user_prompt(

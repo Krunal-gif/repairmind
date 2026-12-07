@@ -71,9 +71,11 @@ if [[ "$MODE" == "baseline" ]]; then
     echo "Base model qwen3:1.7b already present locally."
   fi
 
-  echo "Building ${OLLAMA_USER}/repairmind:baseline from Modelfile.baseline..."
+  echo "Building ${OLLAMA_USER}/repairmind:baseline and ${OLLAMA_USER}/repairmind:latest from Modelfile.baseline..."
   ollama create "${OLLAMA_USER}/repairmind:baseline" -f Modelfile.baseline
+  ollama cp "${OLLAMA_USER}/repairmind:baseline" "${OLLAMA_USER}/repairmind:latest"
   ollama cp "${OLLAMA_USER}/repairmind:baseline" repairmind-baseline
+  ollama cp "${OLLAMA_USER}/repairmind:baseline" repairmind
 
   if [[ "$SKIP_BENCH" == false ]]; then
     if [[ -f "benchmark/baseline_results.json" && "$FORCE_BENCH" == false ]]; then
@@ -87,9 +89,10 @@ if [[ "$MODE" == "baseline" ]]; then
     fi
   fi
 
-  echo "Pushing ${OLLAMA_USER}/repairmind:baseline to ollama.com..."
+  echo "Pushing ${OLLAMA_USER}/repairmind:baseline and ${OLLAMA_USER}/repairmind:latest to ollama.com..."
   ollama push "${OLLAMA_USER}/repairmind:baseline"
-  echo "Done! Anyone can run: ollama run ${OLLAMA_USER}/repairmind:baseline"
+  ollama push "${OLLAMA_USER}/repairmind:latest"
+  echo "Done! Anyone can run: ollama run ${OLLAMA_USER}/repairmind (or :baseline)"
   exit 0
 fi
 
